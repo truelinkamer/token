@@ -89,6 +89,18 @@ textarea,input.caps{text-transform:uppercase}
 .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.row2>*{flex:1;min-width:150px}
 @media (prefers-reduced-motion:reduce){.dlg,.spin{animation:none}}
 @media(max-width:560px){header{grid-template-columns:60px 1fr 60px}header img{max-height:50px}.card{padding:20px}}
+/* token screen */
+.logos{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 14px 12px;margin-bottom:12px;direction:ltr}
+.dlg .logos img{height:64px;width:auto;max-width:45%;object-fit:contain;margin:0}
+.logos i{display:none}
+#mHello{display:none}
+#mWhen{border:1px solid var(--line);border-radius:14px;margin:0 0 14px;padding:4px 16px}
+#mWhen div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-align:start}
+#mWhen div:last-child{border:0}
+#mWhen span{color:var(--mute);font-size:14px}
+#mWhen b{font-size:15px;text-align:end}
+#mWhen .hl b{color:var(--green);font-size:18px}
+.assist{border:1px solid #e3c36a;background:#fff8e5;color:#5c4300;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px;font-weight:600;line-height:1.5}
 </style>
 </head>
 <body>
@@ -132,13 +144,14 @@ textarea,input.caps{text-transform:uppercase}
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mTkL">
     <div class="stripe"><i></i><i></i><i></i></div>
     <div class="dbody">
-      <img src="logo-truelink.png" alt="True Link" onerror="this.style.display='none'">
+      <div class="logos"><img src="logo-amer.png" alt="Amer"><i></i><img src="logo-truelink.png" alt="True Link"></div>
       <div class="co">True Link Government Transaction Center LLC</div>
       <div class="lbl" id="mTkL" data-i="yourToken"></div>
       <div class="big" id="mTok" dir="ltr" aria-live="polite"></div>
-      <p class="mute" id="mWhen"></p>
+      <div id="mWhen"></div>
       <p class="hello" id="mHello"></p>
       <p class="mute" data-i="pleaseWait"></p>
+      <p class="assist" data-i="assist"></p>
       <p class="mute" id="mUntil" style="font-size:12px"></p>
       <div class="thanks"><div class="orn"><i></i><b></b><i></i></div><div class="tt" data-i="thanksT"></div><p class="tm" data-i="thanksM"></p></div>
       <button class="send exit" type="button" id="mExit" data-i="exit"></button>
@@ -167,8 +180,8 @@ textarea,input.caps{text-transform:uppercase}
 <script>
 const REVIEW="https://truelink-review.netlify.app/customer",KEY="tlq2",SEEN="tlq2_seen",ME="tlq_me";
 const T={
-en:{received:"Token received: {t}",tag:"TOKEN REQUEST",title:"Get your token",intro:"Enter your mobile number first. If you have visited before, your details fill in automatically. Reception will send your token number to this screen.",introMore:"Need another token? Check your details and press Request token.",lookupBusy:"Checking…",thanksT:"Thank you for visiting us",thanksM:"It is our pleasure to serve you. We wish you a pleasant day.",sndOn:"🔔 Sound: on",sndOff:"🔕 Sound: off",titleReady:"Your token is ready",welcome:"Welcome back, {n}. Your details are filled in. Please check them.",emailSaved:"Saved email. Change it only if it is different now.",name:"Full name",phone:"Mobile number",phoneHint:"Starts with 05, 10 digits (example 0501234567)",email:"Email address",send:"Request token",sending:"Sending…",priv:"Your details are used only to issue your token.",err:"Could not send. Check your connection and try again.",eName:"Please enter your name.",ePhone:"Mobile number must start with 05 and have 10 digits.",eEmail:"Please enter a valid email address.",tooMany:"You already have several requests waiting. Please wait for reception.",yourTokens:"Your tokens",another:"Get another token",back:"Back",reqN:"Request {n}",waitS:"Waiting for reception…",showFull:"Show token full screen",fbBtn:"Share your feedback",yourToken:"YOUR TOKEN NUMBER",hello:"Hello {n}",pleaseWait:"Please take a seat. We will call your number shortly.",until:"You can reopen this token on this page until {t}.",exit:"Exit",revT:"We value your feedback",revD:"We would love to hear about your experience today. It only takes a minute.",revBtn:"Write a review",later:"Not now",expired:"A token has expired and was removed from this page.",gone:"A request could not be found and was removed. Please submit your details again."},
-ar:{received:"وقت استلام الرقم: {t}",tag:"طلب رقم دور",title:"احصل على رقم الدور",intro:"أدخل رقم جوالك أولًا. إذا زرتنا من قبل ستُعبّأ بياناتك تلقائيًا. وسيرسل الاستقبال رقم الدور إلى هذه الشاشة.",introMore:"تحتاج رقم دور آخر؟ راجع بياناتك واضغط «اطلب رقم الدور».",lookupBusy:"جارٍ التحقق…",thanksT:"شكرًا لزيارتكم",thanksM:"يسعدنا خدمتكم، ونتمنى لكم يومًا سعيدًا.",sndOn:"🔔 الصوت: يعمل",sndOff:"🔕 الصوت: متوقف",titleReady:"رقم دورك جاهز",welcome:"أهلًا بعودتك {n}. تم تعبئة بياناتك، يرجى مراجعتها.",emailSaved:"البريد المحفوظ. غيّره فقط إذا اختلف الآن.",name:"الاسم الكامل",phone:"رقم الجوال",phoneHint:"يبدأ بـ 05 ويتكون من 10 أرقام (مثال 0501234567)",email:"البريد الإلكتروني",send:"اطلب رقم الدور",sending:"جارٍ الإرسال…",priv:"تُستخدم بياناتك فقط لإصدار رقم الدور.",err:"تعذّر الإرسال. تحقق من الاتصال وحاول مرة أخرى.",eName:"يرجى إدخال الاسم.",ePhone:"يجب أن يبدأ رقم الجوال بـ 05 ويتكون من 10 أرقام.",eEmail:"يرجى إدخال بريد إلكتروني صحيح.",tooMany:"لديك عدة طلبات قيد الانتظار. يرجى انتظار الاستقبال.",yourTokens:"أرقام دورك",another:"احصل على رقم دور آخر",back:"رجوع",reqN:"الطلب {n}",waitS:"بانتظار الاستقبال…",showFull:"عرض الرقم بملء الشاشة",fbBtn:"شاركنا رأيك",yourToken:"رقم دورك",hello:"مرحبًا {n}",pleaseWait:"يرجى الجلوس، وسننادي على رقمك قريبًا.",until:"يمكنك إعادة فتح الرقم في هذه الصفحة حتى {t}.",exit:"خروج",revT:"رأيكم يهمنا",revD:"يسعدنا أن نسمع عن تجربتك اليوم. يستغرق الأمر دقيقة فقط.",revBtn:"اكتب تقييمك",later:"ليس الآن",expired:"انتهت صلاحية رقم دور وتمت إزالته من هذه الصفحة.",gone:"تعذّر العثور على طلب وتمت إزالته. يرجى إرسال بياناتك مرة أخرى."}};
+en:{dName:"Customer name",dDate:"Date",dTime:"Token received at",assist:"If you have been waiting for more than 10 minutes, please approach our Supervisor-in-Charge for assistance.",received:"Token received: {t}",tag:"TOKEN REQUEST",title:"Get your token",intro:"Enter your mobile number first. If you have visited before, your details fill in automatically. Reception will send your token number to this screen.",introMore:"Need another token? Check your details and press Request token.",lookupBusy:"Checking…",thanksT:"Thank you for visiting us",thanksM:"It is our pleasure to serve you. We wish you a pleasant day.",sndOn:"🔔 Sound: on",sndOff:"🔕 Sound: off",titleReady:"Your token is ready",welcome:"Welcome back, {n}. Your details are filled in. Please check them.",emailSaved:"Saved email. Change it only if it is different now.",name:"Full name",phone:"Mobile number",phoneHint:"Starts with 05, 10 digits (example 0501234567)",email:"Email address",send:"Request token",sending:"Sending…",priv:"Your details are used only to issue your token.",err:"Could not send. Check your connection and try again.",eName:"Please enter your name.",ePhone:"Mobile number must start with 05 and have 10 digits.",eEmail:"Please enter a valid email address.",tooMany:"You already have several requests waiting. Please wait for reception.",yourTokens:"Your tokens",another:"Get another token",back:"Back",reqN:"Request {n}",waitS:"Waiting for reception…",showFull:"Show token full screen",fbBtn:"Share your feedback",yourToken:"YOUR TOKEN NUMBER",hello:"Hello {n}",pleaseWait:"Please take a seat. We will call your number shortly.",until:"You can reopen this token on this page until {t}.",exit:"Exit",revT:"We value your feedback",revD:"We would love to hear about your experience today. It only takes a minute.",revBtn:"Write a review",later:"Not now",expired:"A token has expired and was removed from this page.",gone:"A request could not be found and was removed. Please submit your details again."},
+ar:{dName:"اسم المتعامل",dDate:"التاريخ",dTime:"وقت استلام الرقم",assist:"إذا تجاوزت مدة انتظاركم 10 دقائق، يرجى التوجه إلى المشرف المسؤول للمساعدة.",received:"وقت استلام الرقم: {t}",tag:"طلب رقم دور",title:"احصل على رقم الدور",intro:"أدخل رقم جوالك أولًا. إذا زرتنا من قبل ستُعبّأ بياناتك تلقائيًا. وسيرسل الاستقبال رقم الدور إلى هذه الشاشة.",introMore:"تحتاج رقم دور آخر؟ راجع بياناتك واضغط «اطلب رقم الدور».",lookupBusy:"جارٍ التحقق…",thanksT:"شكرًا لزيارتكم",thanksM:"يسعدنا خدمتكم، ونتمنى لكم يومًا سعيدًا.",sndOn:"🔔 الصوت: يعمل",sndOff:"🔕 الصوت: متوقف",titleReady:"رقم دورك جاهز",welcome:"أهلًا بعودتك {n}. تم تعبئة بياناتك، يرجى مراجعتها.",emailSaved:"البريد المحفوظ. غيّره فقط إذا اختلف الآن.",name:"الاسم الكامل",phone:"رقم الجوال",phoneHint:"يبدأ بـ 05 ويتكون من 10 أرقام (مثال 0501234567)",email:"البريد الإلكتروني",send:"اطلب رقم الدور",sending:"جارٍ الإرسال…",priv:"تُستخدم بياناتك فقط لإصدار رقم الدور.",err:"تعذّر الإرسال. تحقق من الاتصال وحاول مرة أخرى.",eName:"يرجى إدخال الاسم.",ePhone:"يجب أن يبدأ رقم الجوال بـ 05 ويتكون من 10 أرقام.",eEmail:"يرجى إدخال بريد إلكتروني صحيح.",tooMany:"لديك عدة طلبات قيد الانتظار. يرجى انتظار الاستقبال.",yourTokens:"أرقام دورك",another:"احصل على رقم دور آخر",back:"رجوع",reqN:"الطلب {n}",waitS:"بانتظار الاستقبال…",showFull:"عرض الرقم بملء الشاشة",fbBtn:"شاركنا رأيك",yourToken:"رقم دورك",hello:"مرحبًا {n}",pleaseWait:"يرجى الجلوس، وسننادي على رقمك قريبًا.",until:"يمكنك إعادة فتح الرقم في هذه الصفحة حتى {t}.",exit:"خروج",revT:"رأيكم يهمنا",revD:"يسعدنا أن نسمع عن تجربتك اليوم. يستغرق الأمر دقيقة فقط.",revBtn:"اكتب تقييمك",later:"ليس الآن",expired:"انتهت صلاحية رقم دور وتمت إزالته من هذه الصفحة.",gone:"تعذّر العثور على طلب وتمت إزالته. يرجى إرسال بياناتك مرة أخرى."}};
 const $=s=>document.querySelector(s),f=$("#f");
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -180,6 +193,9 @@ const maskEmail=e=>{const[l,d]=String(e).split("@");return l&&d?l[0]+"***@"+d:""
 const L=k=>T[lang][k];
 const left=d=>Date.parse(d.visibleUntil)-(Date.now()+off);
 const received=iso=>L("received").replace("{t}",new Date(iso).toLocaleString(lang==="ar"?"ar-AE-u-nu-latn":"en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true,timeZone:"Asia/Dubai"}));
+const details=d=>{const loc=lang==="ar"?"ar-AE-u-nu-latn":"en-GB",w=new Date(d.issuedAt),z={timeZone:"Asia/Dubai"};
+  const row=(k,v,c="")=>`<div class="${c}"><span>${esc(L(k))}</span><b dir="auto">${esc(v)}</b></div>`;
+  return row("dName",d.name||"")+row("dDate",w.toLocaleDateString(loc,{...z,day:"2-digit",month:"long",year:"numeric"}))+row("dTime",w.toLocaleTimeString(loc,{...z,hour:"2-digit",minute:"2-digit",hour12:true}),"hl")};
 const clock=iso=>new Date(iso).toLocaleTimeString(lang==="ar"?"ar-AE":"en-GB",{hour:"2-digit",minute:"2-digit"});
 const save=()=>set(KEY,JSON.stringify(list.slice(0,20)));
 const seen=()=>{try{return JSON.parse(get(SEEN)||"{}")}catch(e){return{}}};
@@ -233,7 +249,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.t
 function fillModal(){
   const d=info[cur];if(!d)return;
   $("#mTok").textContent=d.token;$("#mHello").textContent=L("hello").replace("{n}",d.name||"");
-  $("#mWhen").textContent=received(d.issuedAt);
+  $("#mWhen").innerHTML=details(d);
   $("#mUntil").textContent=L("until").replace("{t}",clock(d.visibleUntil));
 }
 function openTok(id,auto){
