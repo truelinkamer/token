@@ -1,2 +1,3 @@
 // Put your Supabase project reference in place of YOUR-PROJECT-REF
-window.API="https://truelinkamer.supabase.co/functions/v1/api";
+// Supabase server address
+window.API="https://tqnokttkmbtpkzpaaxvk.supabase.co/functions/v1/api";
