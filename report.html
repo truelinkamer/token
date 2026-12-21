@@ -98,7 +98,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
       </div>
     </div>
     <div class="row">
-      <label>Status<select id="st"><option value="all">All</option><option value="issued">Token sent</option><option value="open">No token yet / not issued</option><option value="removed">Removed</option></select></label>
+      <label>Status<select id="ord" aria-label="Sort order"><option value="time">Sort: by time</option><option value="freq">Sort: most visits first</option></select>
+<select id="st"><option value="all">All</option><option value="issued">Token sent</option><option value="open">No token yet / not issued</option><option value="removed">Removed</option></select></label>
       <label style="flex:1;min-width:220px">Search<input id="q" placeholder="Name, mobile, email or token"></label>
       <div class="tools" style="margin-left:auto"><button class="btn" id="csv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Download Excel (CSV)</button><button class="btn" id="prt" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Print</button></div>
     </div>
@@ -166,7 +167,11 @@ async function load(){
     m.textContent=e.code==="toolong"?"Please choose a range of 62 days or fewer.":e.code==="baddate"?"Please check the dates.":"Could not load the report. Please try again.";m.hidden=false;
   }finally{$("#go").disabled=false;$("#go").textContent="Show report"}
 }
-function filtered(){
+// Visits per mobile number in the chosen dates (days on which a token was sent).
+function visitDays(){const m={};data.rows.forEach(r=>{if(r.state==="issued")(m[r.phone]=m[r.phone]||new Set()).add(r.day)});return p=>m[p]?m[p].size:0}
+function filtered(){const list=matched();if($("#ord").value!=="freq")return list;
+  const n=visitDays();return list.sort((a,b)=>n(b.phone)-n(a.phone)||a.phone.localeCompare(b.phone)||a.createdAt.localeCompare(b.createdAt));}
+function matched(){
   const st=$("#st").value,q=$("#q").value.trim().toLowerCase();
   return data.rows.filter(r=>{
     if(dayF&&r.day!==dayF)return false;
@@ -188,17 +193,17 @@ function render(){
   $("#dayf").innerHTML=dayF?`Showing ${esc(dayLabel(dayF))} only · <a href="#" id="clr">show all days</a>`:"";
   $("#rows").innerHTML=rows.length?rows.map((r,i)=>{
     const [lb,cl]=ST[r.state]||[r.state,""],c=new Date(r.createdAt),s=r.issuedAt?new Date(r.issuedAt):null;
-    return `<tr><td class="n mute">${i+1}</td><td>${fDate.format(c)}</td><td>${fTime.format(c)}</td><td>${s?(fISO.format(s)!==fISO.format(c)?fDate.format(s)+" ":"")+fTime.format(s):'<span class="mute">–</span>'}</td><td class="n">${r.waitMin==null?'<span class="mute">–</span>':r.waitMin}</td><td>${r.token?`<span class="tok" dir="ltr">${esc(r.token)}</span>`:'<span class="mute">–</span>'}</td><td class="nm" dir="auto">${esc(r.name)}</td><td dir="ltr">${esc(shown(r.phone))}</td><td dir="ltr">${esc(r.email.toLowerCase())}</td><td class="n">${r.visits}</td><td><span class="pill ${cl}">${lb}</span></td></tr>`}).join("")
+    return `<tr><td class="n mute">${i+1}</td><td>${fDate.format(c)}</td><td>${fTime.format(c)}</td><td>${s?(fISO.format(s)!==fISO.format(c)?fDate.format(s)+" ":"")+fTime.format(s):'<span class="mute">–</span>'}</td><td class="n">${r.waitMin==null?'<span class="mute">–</span>':r.waitMin}</td><td>${r.token?`<span class="tok" dir="ltr">${esc(r.token)}</span>`:'<span class="mute">–</span>'}</td><td class="nm" dir="auto">${esc(r.name)}${$("#ord").value==="freq"?` <b>(${visitDays()(r.phone)} visits)</b>`:""}</td><td dir="ltr">${esc(shown(r.phone))}</td><td dir="ltr">${esc(r.email.toLowerCase())}</td><td class="n">${r.visits}</td><td><span class="pill ${cl}">${lb}</span></td></tr>`}).join("")
     :'<tr><td colspan="11" class="empty">No requests match.</td></tr>';
 }
 /* ---- Excel / CSV download (UTF-8 with BOM so Arabic names open correctly in Excel) ---- */
 const cell=v=>{let s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};   // stops spreadsheet formulas typed as a name from running
 function downloadCSV(){
   if(!data)return;
-  const head=["Date","Time requested","Token sent at","Wait (minutes)","Token","Customer name","Mobile","Email","Visit no. this month","Status"];
+  const head=["Date","Time requested","Token sent at","Wait (minutes)","Token","Customer name","Mobile","Email","Visit no. this month","Status","Visits in selected dates"];
   const lines=[head.map(cell).join(",")];
   filtered().forEach(r=>{const c=new Date(r.createdAt),s=r.issuedAt?new Date(r.issuedAt):null;
-    lines.push([fISO.format(c).split("/").reverse().join("-"),fTime.format(c),s?fISO.format(s).split("/").reverse().join("-")+" "+fTime.format(s):"",r.waitMin==null?"":r.waitMin,r.token,r.name,shown(r.phone),r.email.toLowerCase(),r.visits,(ST[r.state]||[r.state])[0]].map(cell).join(","))});
+    lines.push([fISO.format(c).split("/").reverse().join("-"),fTime.format(c),s?fISO.format(s).split("/").reverse().join("-")+" "+fTime.format(s):"",r.waitMin==null?"":r.waitMin,r.token,r.name,shown(r.phone),r.email.toLowerCase(),r.visits,(ST[r.state]||[r.state])[0],visitDays()(r.phone)].map(cell).join(","))});
   const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
   a.href=URL.createObjectURL(blob);a.download="TrueLink-Token-Report_"+data.from+(data.to!==data.from?"_to_"+data.to:"")+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
@@ -208,7 +213,7 @@ document.addEventListener("click",e=>{
   const d=e.target.closest("tr.day");if(d){dayF=dayF===d.dataset.day?"":d.dataset.day;render()}
 });
 $("#go").onclick=load;$("#csv").onclick=downloadCSV;$("#prt").onclick=()=>print();
-["#st","#q","#hide"].forEach(s=>$(s).addEventListener("input",render));
+["#st","#q","#hide","#ord"].forEach(s=>$(s).addEventListener("input",render));
 $("#lg").onsubmit=async e=>{e.preventDefault();$("#lerr").textContent="";try{const r=await api("reception/login",{username:$("#un").value.trim(),password:$("#pw").value});token=r.token;try{sessionStorage.setItem("rk",token)}catch(x){}load()}catch(x){$("#lerr").textContent="Wrong password."}};
 const t0=todayUAE();setRange(t0,t0);load();
 </script>
