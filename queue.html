@@ -108,7 +108,7 @@ textarea,input.caps{text-transform:uppercase}
 #mTk .logos img{height:46px}
 #mTk .co,#mTk .thanks .orn,#mTk .thanks .tm{display:none}
 #mTk .lbl{font-size:11px}
-#mTk .big{font-size:clamp(68px,25vw,140px)!important;padding:12px 8px;margin:6px 0 8px}
+#mTk .big{padding:12px 8px;margin:6px 0 8px}
 #mTk #mWhen{margin:0 0 8px;padding:0 12px}
 #mTk #mWhen div{padding:5px 0}
 #mTk p.mute{margin:4px 0;font-size:13px;line-height:1.35}
@@ -116,6 +116,11 @@ textarea,input.caps{text-transform:uppercase}
 #mTk .thanks{margin:6px 0 0}
 #mTk .thanks .tt{font-size:15px}
 #mTk .exit{margin-top:8px;padding:10px 40px}
+/* never wider than the phone; top never cut off */
+#mTk{align-items:flex-start;overflow-x:hidden}
+#mTk .dlg,#mTk .dbody{min-width:0;box-sizing:border-box}
+#mTk .dbody p,#mWhen b{overflow-wrap:anywhere}
+@media (max-height:620px){#mTk .logos img{height:36px}#mTk .thanks,#mTk #mUntil{display:none}#mTk .exit{padding:8px 36px}}
 </style>
 </head>
 <body>
@@ -217,7 +222,7 @@ const seen=()=>{try{return JSON.parse(get(SEEN)||"{}")}catch(e){return{}}};
 const mark=(id,m)=>{const s=seen();s[id]=m;set(SEEN,JSON.stringify(s))};
 
 /* one-line fit for token numbers */
-function fit(el,max){const w=el.clientWidth-28;if(w<=0)return;el.style.fontSize=Math.max(32,Math.min(max,w/(Math.max(el.textContent.length,1)*.7)))+"px"}
+function fit(el,max){const w=el.clientWidth-28;if(w<=0)return;let f=Math.min(max,w/(Math.max(el.textContent.length,1)*.62));el.style.fontSize=f+"px";while(f>16&&el.scrollWidth>el.clientWidth)el.style.fontSize=(f-=2)+"px"}
 function fitAll(){fit($("#mTok"),170);document.querySelectorAll(".tsmall").forEach(e=>fit(e,72))}
 addEventListener("resize",fitAll);
 
