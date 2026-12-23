@@ -139,6 +139,7 @@ textarea,input.caps{text-transform:uppercase}
 .rbox{border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:0 0 12px}
 .rbox p{margin:6px 0;font-size:14px}.rbox .ok{color:var(--green);font-weight:700}
 .rrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.rrow span{color:var(--mute)}.rrow b{text-align:end;overflow-wrap:anywhere}
+#mTk .big{letter-spacing:.01em;padding:12px 2px}
 </style>
 </head>
 <body>
@@ -251,8 +252,8 @@ const seen=()=>{try{return JSON.parse(get(SEEN)||"{}")}catch(e){return{}}};
 const mark=(id,m)=>{const s=seen();s[id]=m;set(SEEN,JSON.stringify(s))};
 
 /* one-line fit for token numbers */
-function fit(el,max){const w=el.clientWidth-28;if(w<=0)return;let f=Math.min(max,w/(Math.max(el.textContent.length,1)*.62));el.style.fontSize=f+"px";while(f>16&&el.scrollWidth>el.clientWidth)el.style.fontSize=(f-=2)+"px"}
-function fitAll(){fit($("#mTok"),170);document.querySelectorAll(".tsmall").forEach(e=>fit(e,72))}
+function fit(el,max){const cs=getComputedStyle(el),w=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;if(w<=0)return;let f=Math.min(max,w/(Math.max(el.textContent.length,1)*.54));el.style.fontSize=f+"px";while(f>16&&el.scrollWidth>el.clientWidth)el.style.fontSize=(f-=2)+"px"}
+function fitAll(){fit($("#mTok"),190);document.querySelectorAll(".tsmall").forEach(e=>fit(e,72))}
 addEventListener("resize",fitAll);
 
 function card(t,n){
@@ -409,7 +410,7 @@ function rPaint(){
   $("#rid").readOnly=R.st>1;$("#rBtn").textContent=L(["rFind","rSend","rVerify","rReq"][R.st-1]);
   $("#rResend").hidden=R.st!==3;$("#rReset").hidden=R.st<2;$("#rResend").textContent=L("rResend");
 }
-function rReset(){R.st=1;R.id="";R.proof="";R.d=null;$("#rid").value="";$("#rcode").value="";$("#rphone").value="";rE.textContent="";clearInterval(rTimer);rPaint()}
+function rReset(){try{localStorage.removeItem("tl_reg")}catch(e){}R.st=1;R.id="";R.proof="";R.d=null;$("#rid").value="";$("#rcode").value="";$("#rphone").value="";rE.textContent="";clearInterval(rTimer);rPaint()}
 function rCool(){const b=$("#rResend");let n=60;b.disabled=true;clearInterval(rTimer);rTimer=setInterval(()=>{if(--n<=0){clearInterval(rTimer);b.disabled=false;b.textContent=L("rResend")}else b.textContent=L("rResend")+" ("+n+")"},1000)}
 async function rSend(){
   const r=await rApi("erp/otp/send",{id:R.id});
@@ -431,7 +432,7 @@ $("#rBtn").onclick=async()=>{
       const code=dg($("#rcode").value);if(code.length!==6){rE.textContent=L("rWrong");return}
       const r=await rApi("erp/otp/verify",{id:R.id,code});
       if(!r.j.proof){rE.textContent=L(r.j.error==="expired"?"rExpired":"rWrong");return}
-      R.proof=r.j.proof;R.d=r.j;$("#rdId").textContent=r.j.id;$("#rdName").textContent=r.j.name;$("#rdEmail").textContent=r.j.email;
+      R.proof=r.j.proof;R.d=r.j;try{localStorage.setItem("tl_reg",JSON.stringify({id:R.id,d:r.j}))}catch(e){}$("#rdId").textContent=r.j.id;$("#rdName").textContent=r.j.name;$("#rdEmail").textContent=r.j.email;
       $("#rdMobRow").hidden=!r.j.phoneOk;$("#rdMob").textContent=r.j.mobile;$("#rPhoneBox").hidden=r.j.phoneOk;R.st=4;rPaint();
     }else{
       const ph=dg($("#rphone").value);if(!R.d.phoneOk&&!/^05\d{8}$/.test(ph)){rE.textContent=L("ePhone");return}
@@ -441,13 +442,19 @@ $("#rBtn").onclick=async()=>{
       if(!r.ok)throw 0;
       const {id}=await r.json();if(!id)throw 0;
       list.unshift({id,name:R.d.name.toUpperCase(),at:new Date().toISOString()});save();
-      showForm=false;noticeKey="";rReset();paint();check();scrollTo({top:0,behavior:"smooth"});
+      showForm=false;noticeKey="";$("#rphone").value="";paint();check();scrollTo({top:0,behavior:"smooth"});
     }
   }catch(x){rE.textContent=L("err")}finally{b.disabled=false}
 };
 $("#rResend").onclick=()=>{rE.textContent="";rSend()};$("#rReset").onclick=rReset;
 function setTab(t){const reg=t==="R";$("#intro").hidden=reg;$("#regP").hidden=!reg;$("#f").hidden=reg;$("#tW").setAttribute("aria-selected",!reg);$("#tR").setAttribute("aria-selected",reg);if(reg)rPaint()}
 $("#tW").onclick=()=>setTab("W");$("#tR").onclick=()=>setTab("R");setTab("W");
+// A customer verified today (until 11:59 PM) can request more tokens without a new code.
+function rRestore(){try{const s=JSON.parse(localStorage.getItem("tl_reg")||"null");
+  if(!s||!s.d||!s.d.until||new Date(s.d.until)<=new Date()){localStorage.removeItem("tl_reg");return}
+  R.id=s.id;R.proof=s.d.proof;R.d=s.d;$("#rid").value=s.id;$("#rdId").textContent=s.d.id;$("#rdName").textContent=s.d.name;$("#rdEmail").textContent=s.d.email;
+  $("#rdMobRow").hidden=!s.d.phoneOk;$("#rdMob").textContent=s.d.mobile;$("#rPhoneBox").hidden=s.d.phoneOk;R.st=4;rPaint();setTab("R")}catch(e){}}
+rRestore();
 
 /* start */
 $("#fbLink").href=REVIEW;$("#rvGo").href=REVIEW;
