@@ -132,6 +132,13 @@ textarea,input.caps{text-transform:uppercase}
 #mTk .assist{margin:8px 0;padding:8px 12px}
 #mTk .thanks{margin:8px 0 0}
 #mTk .exit{margin-top:10px}
+/* registered-customer tabs */
+.tabs{display:flex;gap:6px;background:var(--bg,#eef2ef);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 14px}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:10px 6px;font:inherit;font-weight:700;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--green);color:#fff}
+.rbox{border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:0 0 12px}
+.rbox p{margin:6px 0;font-size:14px}.rbox .ok{color:var(--green);font-weight:700}
+.rrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.rrow span{color:var(--mute)}.rrow b{text-align:end;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -158,6 +165,17 @@ textarea,input.caps{text-transform:uppercase}
   <!-- Details form -->
   <main class="card" id="sForm">
     <h2 data-i="title"></h2><p class="sub" id="intro"></p>
+    <div class="tabs" role="tablist"><button type="button" id="tW" role="tab" data-i="tW"></button><button type="button" id="tR" role="tab" data-i="tR"></button></div>
+    <div id="regP" hidden>
+      <div class="fld"><label class="l" for="rid" data-i="rId"></label><input class="in caps" id="rid" maxlength="30" autocomplete="off" dir="ltr"><p class="hint" data-i="rIdHint"></p></div>
+      <div class="rbox" id="rS2" hidden><p data-i="rConfirm"></p><p class="rrow"><span data-i="rName"></span><b id="rmName" dir="auto"></b></p><p class="rrow"><span data-i="rEmail"></span><b id="rmEmail" dir="ltr"></b></p></div>
+      <div class="fld" id="rS3" hidden><label class="l" for="rcode" data-i="rCode"></label><input class="in" id="rcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></div>
+      <div class="rbox" id="rS4" hidden><p class="ok" data-i="rVerified"></p><p class="rrow"><span data-i="rId"></span><b id="rdId" dir="ltr"></b></p><p class="rrow"><span data-i="rName"></span><b id="rdName" dir="auto"></b></p><p class="rrow"><span data-i="rEmail"></span><b id="rdEmail" dir="ltr"></b></p><p class="rrow" id="rdMobRow"><span data-i="rMobile"></span><b id="rdMob" dir="ltr"></b></p>
+        <div class="fld" id="rPhoneBox" hidden><label class="l" for="rphone" data-i="rMobileNeed"></label><input class="in" id="rphone" type="tel" inputmode="numeric" dir="ltr" placeholder="05XXXXXXXX"></div></div>
+      <p class="msg" id="rerr" role="alert"></p>
+      <div class="row2" style="margin-top:0"><button class="send" type="button" id="rBtn"></button></div>
+      <div class="row2"><button class="send ghost" type="button" id="rResend" hidden></button><button class="send ghost" type="button" id="rReset" hidden data-i="rChange"></button></div>
+    </div>
     <form id="f" novalidate>
       <p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
       <div class="fld"><label class="l" for="phone" data-i="phone"></label><input class="in" id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="05XXXXXXXX" required><p class="hint" data-i="phoneHint"></p><p class="welcome" id="welcome" role="status" aria-live="polite"></p></div>
@@ -211,8 +229,8 @@ textarea,input.caps{text-transform:uppercase}
 <script>
 const REVIEW="https://truelink-review.netlify.app/customer",KEY="tlq2",SEEN="tlq2_seen",ME="tlq_me";
 const T={
-en:{dName:"Customer name",dDate:"Date",dTime:"Token received at",assist:"If you have been waiting for more than 10 minutes, please approach our Supervisor-in-Charge for assistance.",received:"Token received: {t}",tag:"TOKEN REQUEST",title:"Get your token",intro:"Enter your mobile number first. If you have visited before, your details fill in automatically. Reception will send your token number to this screen.",introMore:"Need another token? Check your details and press Request token.",lookupBusy:"Checking…",thanksT:"Thank you for visiting us",thanksM:"It is our pleasure to serve you. We wish you a pleasant day.",sndOn:"🔔 Sound: on",sndOff:"🔕 Sound: off",titleReady:"Your token is ready",welcome:"Welcome back, {n}. Your details are filled in. Please check them.",emailSaved:"Saved email. Change it only if it is different now.",name:"Full name",phone:"Mobile number",phoneHint:"Starts with 05, 10 digits (example 0501234567)",email:"Email address",send:"Request token",sending:"Sending…",priv:"Your details are used only to issue your token.",err:"Could not send. Check your connection and try again.",eName:"Please enter your name.",ePhone:"Mobile number must start with 05 and have 10 digits.",eEmail:"Please enter a valid email address.",tooMany:"You already have several requests waiting. Please wait for reception.",yourTokens:"Your tokens",another:"Get another token",back:"Back",reqN:"Request {n}",waitS:"Waiting for reception…",showFull:"Show token full screen",fbBtn:"Share your feedback",yourToken:"YOUR TOKEN NUMBER",hello:"Hello {n}",pleaseWait:"Please take a seat. We will call your number shortly.",until:"You can reopen this token on this page until {t}.",exit:"Exit",revT:"We value your feedback",revD:"We would love to hear about your experience today. It only takes a minute.",revBtn:"Write a review",later:"Not now",expired:"A token has expired and was removed from this page.",gone:"A request could not be found and was removed. Please submit your details again."},
-ar:{dName:"اسم المتعامل",dDate:"التاريخ",dTime:"وقت استلام الرقم",assist:"إذا تجاوزت مدة انتظاركم 10 دقائق، يرجى التوجه إلى المشرف المسؤول للمساعدة.",received:"وقت استلام الرقم: {t}",tag:"طلب رقم دور",title:"احصل على رقم الدور",intro:"أدخل رقم جوالك أولًا. إذا زرتنا من قبل ستُعبّأ بياناتك تلقائيًا. وسيرسل الاستقبال رقم الدور إلى هذه الشاشة.",introMore:"تحتاج رقم دور آخر؟ راجع بياناتك واضغط «اطلب رقم الدور».",lookupBusy:"جارٍ التحقق…",thanksT:"شكرًا لزيارتكم",thanksM:"يسعدنا خدمتكم، ونتمنى لكم يومًا سعيدًا.",sndOn:"🔔 الصوت: يعمل",sndOff:"🔕 الصوت: متوقف",titleReady:"رقم دورك جاهز",welcome:"أهلًا بعودتك {n}. تم تعبئة بياناتك، يرجى مراجعتها.",emailSaved:"البريد المحفوظ. غيّره فقط إذا اختلف الآن.",name:"الاسم الكامل",phone:"رقم الجوال",phoneHint:"يبدأ بـ 05 ويتكون من 10 أرقام (مثال 0501234567)",email:"البريد الإلكتروني",send:"اطلب رقم الدور",sending:"جارٍ الإرسال…",priv:"تُستخدم بياناتك فقط لإصدار رقم الدور.",err:"تعذّر الإرسال. تحقق من الاتصال وحاول مرة أخرى.",eName:"يرجى إدخال الاسم.",ePhone:"يجب أن يبدأ رقم الجوال بـ 05 ويتكون من 10 أرقام.",eEmail:"يرجى إدخال بريد إلكتروني صحيح.",tooMany:"لديك عدة طلبات قيد الانتظار. يرجى انتظار الاستقبال.",yourTokens:"أرقام دورك",another:"احصل على رقم دور آخر",back:"رجوع",reqN:"الطلب {n}",waitS:"بانتظار الاستقبال…",showFull:"عرض الرقم بملء الشاشة",fbBtn:"شاركنا رأيك",yourToken:"رقم دورك",hello:"مرحبًا {n}",pleaseWait:"يرجى الجلوس، وسننادي على رقمك قريبًا.",until:"يمكنك إعادة فتح الرقم في هذه الصفحة حتى {t}.",exit:"خروج",revT:"رأيكم يهمنا",revD:"يسعدنا أن نسمع عن تجربتك اليوم. يستغرق الأمر دقيقة فقط.",revBtn:"اكتب تقييمك",later:"ليس الآن",expired:"انتهت صلاحية رقم دور وتمت إزالته من هذه الصفحة.",gone:"تعذّر العثور على طلب وتمت إزالته. يرجى إرسال بياناتك مرة أخرى."}};
+en:{tW:"Walk-in customer",tR:"Registered customer",rId:"Customer ID",rIdHint:"Enter the customer ID registered with True Link.",rFind:"Continue",rConfirm:"Please confirm these details. A verification code will be sent to the registered email.",rName:"Name",rEmail:"Registered email",rSend:"Send verification code",rCode:"Verification code (6 digits)",rVerify:"Verify",rResend:"Resend code",rChange:"Change customer ID",rVerified:"Verified. Please check your details.",rMobile:"Mobile",rMobileNeed:"Your mobile number (05XXXXXXXX)",rReq:"Request token",rNotFound:"Customer ID not found. Please check it, or use the Walk-in tab.",rNoEmail:"No email is registered for this ID. Please use the Walk-in tab.",rWait:"Please wait a minute before requesting another code.",rMail:"The email could not be sent. Please try again, or use the Walk-in tab.",rWrong:"Incorrect code. Please try again.",rExpired:"The code has expired. Please request a new one.",rAgain:"Verification expired. Please start again.",dName:"Customer name",dDate:"Date",dTime:"Token received at",assist:"If you have been waiting for more than 10 minutes, please approach our Supervisor-in-Charge for assistance.",received:"Token received: {t}",tag:"TOKEN REQUEST",title:"Get your token",intro:"Enter your mobile number first. If you have visited before, your details fill in automatically. Reception will send your token number to this screen.",introMore:"Need another token? Check your details and press Request token.",lookupBusy:"Checking…",thanksT:"Thank you for visiting us",thanksM:"It is our pleasure to serve you. We wish you a pleasant day.",sndOn:"🔔 Sound: on",sndOff:"🔕 Sound: off",titleReady:"Your token is ready",welcome:"Welcome back, {n}. Your details are filled in. Please check them.",emailSaved:"Saved email. Change it only if it is different now.",name:"Full name",phone:"Mobile number",phoneHint:"Starts with 05, 10 digits (example 0501234567)",email:"Email address",send:"Request token",sending:"Sending…",priv:"Your details are used only to issue your token.",err:"Could not send. Check your connection and try again.",eName:"Please enter your name.",ePhone:"Mobile number must start with 05 and have 10 digits.",eEmail:"Please enter a valid email address.",tooMany:"You already have several requests waiting. Please wait for reception.",yourTokens:"Your tokens",another:"Get another token",back:"Back",reqN:"Request {n}",waitS:"Waiting for reception…",showFull:"Show token full screen",fbBtn:"Share your feedback",yourToken:"YOUR TOKEN NUMBER",hello:"Hello {n}",pleaseWait:"Please take a seat. We will call your number shortly.",until:"You can reopen this token on this page until {t}.",exit:"Exit",revT:"We value your feedback",revD:"We would love to hear about your experience today. It only takes a minute.",revBtn:"Write a review",later:"Not now",expired:"A token has expired and was removed from this page.",gone:"A request could not be found and was removed. Please submit your details again."},
+ar:{tW:"عميل زائر",tR:"عميل مسجّل",rId:"رقم العميل",rIdHint:"أدخل رقم العميل المسجّل لدى تروليك.",rFind:"متابعة",rConfirm:"يرجى تأكيد هذه البيانات. سيتم إرسال رمز التحقق إلى البريد الإلكتروني المسجّل.",rName:"الاسم",rEmail:"البريد المسجّل",rSend:"إرسال رمز التحقق",rCode:"رمز التحقق (6 أرقام)",rVerify:"تحقق",rResend:"إعادة إرسال الرمز",rChange:"تغيير رقم العميل",rVerified:"تم التحقق. يرجى مراجعة بياناتك.",rMobile:"الجوال",rMobileNeed:"رقم جوالك (05XXXXXXXX)",rReq:"طلب رقم",rNotFound:"رقم العميل غير موجود. يرجى التأكد منه أو استخدام تبويب العميل الزائر.",rNoEmail:"لا يوجد بريد إلكتروني مسجّل لهذا الرقم. يرجى استخدام تبويب العميل الزائر.",rWait:"يرجى الانتظار دقيقة قبل طلب رمز جديد.",rMail:"تعذّر إرسال البريد. يرجى المحاولة مرة أخرى أو استخدام تبويب العميل الزائر.",rWrong:"الرمز غير صحيح. حاول مرة أخرى.",rExpired:"انتهت صلاحية الرمز. يرجى طلب رمز جديد.",rAgain:"انتهى التحقق. يرجى البدء من جديد.",dName:"اسم المتعامل",dDate:"التاريخ",dTime:"وقت استلام الرقم",assist:"إذا تجاوزت مدة انتظاركم 10 دقائق، يرجى التوجه إلى المشرف المسؤول للمساعدة.",received:"وقت استلام الرقم: {t}",tag:"طلب رقم دور",title:"احصل على رقم الدور",intro:"أدخل رقم جوالك أولًا. إذا زرتنا من قبل ستُعبّأ بياناتك تلقائيًا. وسيرسل الاستقبال رقم الدور إلى هذه الشاشة.",introMore:"تحتاج رقم دور آخر؟ راجع بياناتك واضغط «اطلب رقم الدور».",lookupBusy:"جارٍ التحقق…",thanksT:"شكرًا لزيارتكم",thanksM:"يسعدنا خدمتكم، ونتمنى لكم يومًا سعيدًا.",sndOn:"🔔 الصوت: يعمل",sndOff:"🔕 الصوت: متوقف",titleReady:"رقم دورك جاهز",welcome:"أهلًا بعودتك {n}. تم تعبئة بياناتك، يرجى مراجعتها.",emailSaved:"البريد المحفوظ. غيّره فقط إذا اختلف الآن.",name:"الاسم الكامل",phone:"رقم الجوال",phoneHint:"يبدأ بـ 05 ويتكون من 10 أرقام (مثال 0501234567)",email:"البريد الإلكتروني",send:"اطلب رقم الدور",sending:"جارٍ الإرسال…",priv:"تُستخدم بياناتك فقط لإصدار رقم الدور.",err:"تعذّر الإرسال. تحقق من الاتصال وحاول مرة أخرى.",eName:"يرجى إدخال الاسم.",ePhone:"يجب أن يبدأ رقم الجوال بـ 05 ويتكون من 10 أرقام.",eEmail:"يرجى إدخال بريد إلكتروني صحيح.",tooMany:"لديك عدة طلبات قيد الانتظار. يرجى انتظار الاستقبال.",yourTokens:"أرقام دورك",another:"احصل على رقم دور آخر",back:"رجوع",reqN:"الطلب {n}",waitS:"بانتظار الاستقبال…",showFull:"عرض الرقم بملء الشاشة",fbBtn:"شاركنا رأيك",yourToken:"رقم دورك",hello:"مرحبًا {n}",pleaseWait:"يرجى الجلوس، وسننادي على رقمك قريبًا.",until:"يمكنك إعادة فتح الرقم في هذه الصفحة حتى {t}.",exit:"خروج",revT:"رأيكم يهمنا",revD:"يسعدنا أن نسمع عن تجربتك اليوم. يستغرق الأمر دقيقة فقط.",revBtn:"اكتب تقييمك",later:"ليس الآن",expired:"انتهت صلاحية رقم دور وتمت إزالته من هذه الصفحة.",gone:"تعذّر العثور على طلب وتمت إزالته. يرجى إرسال بياناتك مرة أخرى."}};
 const $=s=>document.querySelector(s),f=$("#f");
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -262,7 +280,7 @@ function paintForm(){
 function setLang(l){
   lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
-  set("lang",l);paint();
+  set("lang",l);paint();window.rPaint&&rPaint();
 }
 document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 function notice(k){noticeKey=k;clearTimeout(noticeT);noticeT=setTimeout(()=>{noticeKey="";paint()},9000)}
@@ -382,6 +400,54 @@ f.addEventListener("submit",async e=>{
   }catch(x){err.textContent=L("err")}
   finally{btn.disabled=false;btn.textContent=L("send")}
 });
+
+/* registered customers: ID, then email code, then token */
+const R={st:1,id:"",proof:"",d:null},rE=$("#rerr");let rTimer=0;
+const rApi=async(p,b)=>{const r=await fetch(window.API+"/"+p,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{cache:"no-store"});let j={};try{j=await r.json()}catch(e){}return{s:r.status,j}};
+function rPaint(){
+  $("#rS2").hidden=!(R.st===2||R.st===3);$("#rS3").hidden=R.st!==3;$("#rS4").hidden=R.st!==4;
+  $("#rid").readOnly=R.st>1;$("#rBtn").textContent=L(["rFind","rSend","rVerify","rReq"][R.st-1]);
+  $("#rResend").hidden=R.st!==3;$("#rReset").hidden=R.st<2;$("#rResend").textContent=L("rResend");
+}
+function rReset(){R.st=1;R.id="";R.proof="";R.d=null;$("#rid").value="";$("#rcode").value="";$("#rphone").value="";rE.textContent="";clearInterval(rTimer);rPaint()}
+function rCool(){const b=$("#rResend");let n=60;b.disabled=true;clearInterval(rTimer);rTimer=setInterval(()=>{if(--n<=0){clearInterval(rTimer);b.disabled=false;b.textContent=L("rResend")}else b.textContent=L("rResend")+" ("+n+")"},1000)}
+async function rSend(){
+  const r=await rApi("erp/otp/send",{id:R.id});
+  if(r.j.sent){R.st=3;rCool();rPaint();$("#rcode").focus();return true}
+  rE.textContent=L(r.s===429?"rWait":r.s===400?"rNotFound":"rMail");return false;
+}
+$("#rBtn").onclick=async()=>{
+  const b=$("#rBtn");rE.textContent="";b.disabled=true;
+  try{
+    if(R.st===1){
+      const id=$("#rid").value.trim().toUpperCase();if(!id){rE.textContent=L("rNotFound");return}
+      const r=await rApi("erp/lookup?id="+encodeURIComponent(id));
+      if(r.s===429){rE.textContent=L("tooMany");return}
+      if(!r.j.found){rE.textContent=L("rNotFound");return}
+      if(r.j.noEmail){rE.textContent=L("rNoEmail");return}
+      R.id=id;$("#rmName").textContent=r.j.name;$("#rmEmail").textContent=r.j.email;R.st=2;rPaint();
+    }else if(R.st===2){await rSend()}
+    else if(R.st===3){
+      const code=dg($("#rcode").value);if(code.length!==6){rE.textContent=L("rWrong");return}
+      const r=await rApi("erp/otp/verify",{id:R.id,code});
+      if(!r.j.proof){rE.textContent=L(r.j.error==="expired"?"rExpired":"rWrong");return}
+      R.proof=r.j.proof;R.d=r.j;$("#rdId").textContent=r.j.id;$("#rdName").textContent=r.j.name;$("#rdEmail").textContent=r.j.email;
+      $("#rdMobRow").hidden=!r.j.phoneOk;$("#rdMob").textContent=r.j.mobile;$("#rPhoneBox").hidden=r.j.phoneOk;R.st=4;rPaint();
+    }else{
+      const ph=dg($("#rphone").value);if(!R.d.phoneOk&&!/^05\d{8}$/.test(ph)){rE.textContent=L("ePhone");return}
+      const r=await fetch(window.API+"/queue/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({erpId:R.id,proof:R.proof,phone:ph,language:lang})});
+      if(r.status===403){rReset();rE.textContent=L("rAgain");return}
+      if(r.status===429){rE.textContent=L("tooMany");return}
+      if(!r.ok)throw 0;
+      const {id}=await r.json();if(!id)throw 0;
+      list.unshift({id,name:R.d.name.toUpperCase(),at:new Date().toISOString()});save();
+      showForm=false;noticeKey="";rReset();paint();check();scrollTo({top:0,behavior:"smooth"});
+    }
+  }catch(x){rE.textContent=L("err")}finally{b.disabled=false}
+};
+$("#rResend").onclick=()=>{rE.textContent="";rSend()};$("#rReset").onclick=rReset;
+function setTab(t){const reg=t==="R";$("#intro").hidden=reg;$("#regP").hidden=!reg;$("#f").hidden=reg;$("#tW").setAttribute("aria-selected",!reg);$("#tR").setAttribute("aria-selected",reg);if(reg)rPaint()}
+$("#tW").onclick=()=>setTab("W");$("#tR").onclick=()=>setTab("R");setTab("W");
 
 /* start */
 $("#fbLink").href=REVIEW;$("#rvGo").href=REVIEW;

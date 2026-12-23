@@ -115,7 +115,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 
   <div class="card">
     <div class="sec"><h3>All requests <span class="mute" id="cnt" style="font-weight:600;font-size:13px"></span></h3><span class="mute" id="dayf" style="font-size:12px"></span></div>
-    <div class="tw"><table><thead><tr><th class="n">#</th><th>Date</th><th>Time requested</th><th>Token sent at</th><th class="n">Wait (min)</th><th>Token</th><th>Customer</th><th>Mobile</th><th>Email</th><th class="n">Visit no. (month)</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th class="n">#</th><th>Date</th><th>Time requested</th><th>Token sent at</th><th class="n">Wait (min)</th><th>Token</th><th>Customer</th><th>Mobile</th><th>Email</th><th class="n">Visit no. (month)</th><th>Customer ID</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
 </div>
 
@@ -193,17 +193,17 @@ function render(){
   $("#dayf").innerHTML=dayF?`Showing ${esc(dayLabel(dayF))} only · <a href="#" id="clr">show all days</a>`:"";
   $("#rows").innerHTML=rows.length?rows.map((r,i)=>{
     const [lb,cl]=ST[r.state]||[r.state,""],c=new Date(r.createdAt),s=r.issuedAt?new Date(r.issuedAt):null;
-    return `<tr><td class="n mute">${i+1}</td><td>${fDate.format(c)}</td><td>${fTime.format(c)}</td><td>${s?(fISO.format(s)!==fISO.format(c)?fDate.format(s)+" ":"")+fTime.format(s):'<span class="mute">–</span>'}</td><td class="n">${r.waitMin==null?'<span class="mute">–</span>':r.waitMin}</td><td>${r.token?`<span class="tok" dir="ltr">${esc(r.token)}</span>`:'<span class="mute">–</span>'}</td><td class="nm" dir="auto">${esc(r.name)}${$("#ord").value==="freq"?` <b>(${visitDays()(r.phone)} visits)</b>`:""}</td><td dir="ltr">${esc(shown(r.phone))}</td><td dir="ltr">${esc(r.email.toLowerCase())}</td><td class="n">${r.visits}</td><td><span class="pill ${cl}">${lb}</span></td></tr>`}).join("")
-    :'<tr><td colspan="11" class="empty">No requests match.</td></tr>';
+    return `<tr><td class="n mute">${i+1}</td><td>${fDate.format(c)}</td><td>${fTime.format(c)}</td><td>${s?(fISO.format(s)!==fISO.format(c)?fDate.format(s)+" ":"")+fTime.format(s):'<span class="mute">–</span>'}</td><td class="n">${r.waitMin==null?'<span class="mute">–</span>':r.waitMin}</td><td>${r.token?`<span class="tok" dir="ltr">${esc(r.token)}</span>`:'<span class="mute">–</span>'}</td><td class="nm" dir="auto">${esc(r.name)}${$("#ord").value==="freq"?` <b>(${visitDays()(r.phone)} visits)</b>`:""}</td><td dir="ltr">${esc(shown(r.phone))}</td><td dir="ltr">${esc(r.email.toLowerCase())}</td><td class="n">${r.visits}</td><td dir="ltr">${esc(r.erpId||"")}</td><td><span class="pill ${cl}">${lb}</span></td></tr>`}).join("")
+    :'<tr><td colspan="12" class="empty">No requests match.</td></tr>';
 }
 /* ---- Excel / CSV download (UTF-8 with BOM so Arabic names open correctly in Excel) ---- */
 const cell=v=>{let s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};   // stops spreadsheet formulas typed as a name from running
 function downloadCSV(){
   if(!data)return;
-  const head=["Date","Time requested","Token sent at","Wait (minutes)","Token","Customer name","Mobile","Email","Visit no. this month","Status","Visits in selected dates"];
+  const head=["Date","Time requested","Token sent at","Wait (minutes)","Token","Customer name","Mobile","Email","Visit no. this month","Customer ID","Status","Visits in selected dates"];
   const lines=[head.map(cell).join(",")];
   filtered().forEach(r=>{const c=new Date(r.createdAt),s=r.issuedAt?new Date(r.issuedAt):null;
-    lines.push([fISO.format(c).split("/").reverse().join("-"),fTime.format(c),s?fISO.format(s).split("/").reverse().join("-")+" "+fTime.format(s):"",r.waitMin==null?"":r.waitMin,r.token,r.name,shown(r.phone),r.email.toLowerCase(),r.visits,(ST[r.state]||[r.state])[0],visitDays()(r.phone)].map(cell).join(","))});
+    lines.push([fISO.format(c).split("/").reverse().join("-"),fTime.format(c),s?fISO.format(s).split("/").reverse().join("-")+" "+fTime.format(s):"",r.waitMin==null?"":r.waitMin,r.token,r.name,shown(r.phone),r.email.toLowerCase(),r.visits,r.erpId||"",(ST[r.state]||[r.state])[0],visitDays()(r.phone)].map(cell).join(","))});
   const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
   a.href=URL.createObjectURL(blob);a.download="TrueLink-Token-Report_"+data.from+(data.to!==data.from?"_to_"+data.to:"")+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
