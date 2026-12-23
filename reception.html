@@ -131,7 +131,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #3b82
   <div class="stats" id="stats"></div>
 
   <div class="bar">
-    <div class="tabs" role="tablist"><button role="tab" data-tab="waiting" aria-selected="true">Waiting <em id="cw">0</em></button><button role="tab" data-tab="sent" aria-selected="false">Token sent <em id="cs">0</em></button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-tab="waiting" aria-selected="true">Waiting <em id="cw">0</em></button><button role="tab" data-tab="sent" aria-selected="false">Token sent: Walk-in <em id="cs">0</em></button><button role="tab" data-tab="sentR" aria-selected="false">Token sent: Registered <em id="cr">0</em></button></div>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search name, mobile, email or token" aria-label="Search"></div>
   </div>
 
@@ -313,7 +313,7 @@ function tick(){
   const sent=items.filter(sentToday);
   const st=[["var(--amber)",w.length,"Waiting now"],["var(--green)",sent.length,"Tokens sent today"],["var(--blue)",Object.keys(G).length,"Customers today"],["var(--red)",longest,"Longest wait"]];
   $("#stats").innerHTML=st.map(([c,v,l])=>`<div class="stat" style="--c:${c}"><b>${esc(v)}</b><span>${l}</span></div>`).join("");
-  $("#cw").textContent=w.length;$("#cs").textContent=sent.length;
+  $("#cw").textContent=w.length;$("#cs").textContent=sent.filter(i=>!i.erpId).length;$("#cr").textContent=sent.filter(i=>i.erpId).length;
   document.querySelectorAll(".ago").forEach(e=>e.textContent=ago(e.dataset.t));
 }
 function row(i,G){
@@ -325,7 +325,7 @@ function row(i,G){
   return `<div class="row ${w?"w"+lvl:"done"}" data-id="${i.id}">
     <div class="av" aria-hidden="true">${esc(init(i.name))}</div>
     <div>
-      <div class="nm" dir="auto">${esc(i.name)} ${pill} ${i.erpId?`<span class="pill p-done" style="font-weight:800">Customer ID: ${esc(i.erpId)}</span>`:""} ${rep} ${i.visits?`<span class="pill p-rep">Visit ${i.visits} this month</span>`:""}</div>
+      <div class="nm" dir="auto">${esc(i.name)} ${pill} ${i.erpId?`<span class="pill p-done" style="font-weight:800">Customer ID: ${esc(i.erpId)}</span>${i.requestedBy?` <span class="pill p-rep">Requested by: ${esc(i.requestedBy)}</span>`:""}`:""} ${rep} ${i.visits?`<span class="pill p-rep">Visit ${i.visits} this month</span>`:""}</div>
       <div class="chips">
         <span class="chip">${IC.ph}<a href="tel:${esc(i.phone)}" dir="ltr">${esc(shown(i.phone))}</a><button type="button" data-copy="${esc(shown(i.phone))}">Copy</button></span>
         <span class="chip">${IC.ml}<a class="em" href="mailto:${esc(i.email.toLowerCase())}" dir="ltr">${esc(i.email.toLowerCase())}</a><button type="button" data-copy="${esc(i.email.toLowerCase())}">Copy</button></span>
@@ -345,10 +345,10 @@ function render(){
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
   const list=tab==="waiting"
     ?items.filter(i=>i.status==="waiting"&&m(i)).sort((a,b)=>a.createdAt.localeCompare(b.createdAt))
-    :items.filter(i=>sentToday(i)&&m(i)).sort((a,b)=>b.issuedAt.localeCompare(a.issuedAt)).slice(0,300);
+    :items.filter(i=>sentToday(i)&&!!i.erpId===(tab==="sentR")&&m(i)).sort((a,b)=>b.issuedAt.localeCompare(a.issuedAt)).slice(0,300);
   $("#list").innerHTML=(list.length?list.map(i=>row(i,G)).join(""):
-    tab==="waiting"?'<div class="empty"><b>No customers waiting</b>New requests appear here automatically.</div>':'<div class="empty"><b>No tokens sent today</b>Tokens you send today will be listed here.</div>')
-    +(tab==="sent"?'<div class="todaynote">Showing today\'s tokens only (UAE time, restarts at midnight). Earlier days are in <a href="report.html">Reports</a>.</div>':"");
+    tab==="waiting"?'<div class="empty"><b>No customers waiting</b>New requests appear here automatically.</div>':'<div class="empty"><b>No '+(tab==="sentR"?"registered customer":"walk-in")+' tokens sent today</b>Tokens you send today will be listed here.</div>')
+    +(tab!=="waiting"?'<div class="todaynote">Showing today\'s tokens only (UAE time, restarts at midnight). Earlier days are in <a href="report.html">Reports</a>.</div>':"");
   tick();
 }
 async function send(box){
