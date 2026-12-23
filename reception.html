@@ -86,6 +86,8 @@ input{border:1px solid var(--line);border-radius:9px;background:var(--card);colo
 .chip button{border:0;background:var(--line);color:var(--ink);border-radius:5px;font:inherit;font-size:11px;font-weight:700;padding:2px 8px;cursor:pointer}
 .chip button:hover{background:var(--ink);color:var(--card)}
 .meta{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin-top:9px;font-size:12px;color:var(--mute)}
+.idbig{display:inline-block;background:var(--green);color:#fff;border-radius:10px;padding:3px 14px;margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}.idbig b{font-size:22px;font-weight:800;margin-inline-start:4px}
+.nm.reg{font-size:24px}
 .pill{font-weight:700;border-radius:99px;padding:2px 10px;font-size:11px;letter-spacing:.03em;text-transform:uppercase}
 .p-w0{background:var(--bluebg);color:var(--blue)}.p-w1{background:var(--ambbg);color:var(--amber)}.p-w2{background:var(--redbg);color:var(--red)}
 .p-done{background:var(--okbg);color:var(--green)}.p-rep{background:var(--vbg);color:var(--violet)}
@@ -325,7 +327,7 @@ function row(i,G){
   return `<div class="row ${w?"w"+lvl:"done"}" data-id="${i.id}">
     <div class="av" aria-hidden="true">${esc(init(i.name))}</div>
     <div>
-      <div class="nm" dir="auto">${esc(i.name)} ${pill} ${i.erpId?`<span class="pill p-done" style="font-weight:800">Customer ID: ${esc(i.erpId)}</span>${i.requestedBy?` <span class="pill p-rep">Requested by: ${esc(i.requestedBy)}</span>`:""}`:""} ${rep} ${i.visits?`<span class="pill p-rep">Visit ${i.visits} this month</span>`:""}</div>
+      ${i.erpId?`<div class="idbig">Customer ID: <b dir="ltr">${esc(i.erpId)}</b></div>`:""}<div class="nm${i.erpId?" reg":""}" dir="auto">${esc(i.name)} ${pill} ${i.erpId?`${i.requestedBy?` <span class="pill p-rep">Requested by: ${esc(i.requestedBy)}</span>`:""}`:""} ${rep} ${i.visits?`<span class="pill p-rep">Visit ${i.visits} this month</span>`:""}</div>
       <div class="chips">
         <span class="chip">${IC.ph}<a href="tel:${esc(i.phone)}" dir="ltr">${esc(shown(i.phone))}</a><button type="button" data-copy="${esc(shown(i.phone))}">Copy</button></span>
         <span class="chip">${IC.ml}<a class="em" href="mailto:${esc(i.email.toLowerCase())}" dir="ltr">${esc(i.email.toLowerCase())}</a><button type="button" data-copy="${esc(i.email.toLowerCase())}">Copy</button></span>

@@ -139,7 +139,8 @@ textarea,input.caps{text-transform:uppercase}
 .rbox{border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:0 0 12px}
 .rbox p{margin:6px 0;font-size:14px}.rbox .ok{color:var(--green);font-weight:700}
 .rrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.rrow span{color:var(--mute)}.rrow b{text-align:end;overflow-wrap:anywhere}
-#mTk .big{letter-spacing:.01em;padding:12px 2px}
+#mTk .big{letter-spacing:.05em;padding:14px 10px;background:linear-gradient(180deg,#eef7f1,#dcefe3);border:2px solid #0b6b3a;box-shadow:inset 0 0 0 4px #fff}
+@media (max-height:700px){#mTk .logos img{height:42px}#mTk .big{padding:10px 8px}}
 </style>
 </head>
 <body>
@@ -246,15 +247,15 @@ const left=d=>Date.parse(d.visibleUntil)-(Date.now()+off);
 const received=iso=>L("received").replace("{t}",new Date(iso).toLocaleString(lang==="ar"?"ar-AE-u-nu-latn":"en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true,timeZone:"Asia/Dubai"}));
 const details=d=>{const loc=lang==="ar"?"ar-AE-u-nu-latn":"en-GB",w=new Date(d.issuedAt),z={timeZone:"Asia/Dubai"};
   const row=(k,v,c="")=>`<div class="${c}"><span>${esc(L(k))}</span><b dir="auto">${esc(v)}</b></div>`;
-  return row("dName",d.name||"")+row("dDate",w.toLocaleDateString(loc,{...z,day:"2-digit",month:"long",year:"numeric"}))+row("dTime",w.toLocaleTimeString(loc,{...z,hour:"2-digit",minute:"2-digit",hour12:true}),"hl")};
+  return (d.erpId?row("rId",d.erpId,"lg"):"")+row("dName",d.name||"",d.erpId?"lg":"")+row("dDate",w.toLocaleDateString(loc,{...z,day:"2-digit",month:"long",year:"numeric"}))+row("dTime",w.toLocaleTimeString(loc,{...z,hour:"2-digit",minute:"2-digit",hour12:true}),"hl")};
 const clock=iso=>new Date(iso).toLocaleTimeString(lang==="ar"?"ar-AE":"en-GB",{hour:"2-digit",minute:"2-digit"});
 const save=()=>set(KEY,JSON.stringify(list.slice(0,20)));
 const seen=()=>{try{return JSON.parse(get(SEEN)||"{}")}catch(e){return{}}};
 const mark=(id,m)=>{const s=seen();s[id]=m;set(SEEN,JSON.stringify(s))};
 
 /* one-line fit for token numbers */
-function fit(el,max){const cs=getComputedStyle(el),w=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;if(w<=0)return;let f=Math.min(max,w/(Math.max(el.textContent.length,1)*.54));el.style.fontSize=f+"px";while(f>16&&el.scrollWidth>el.clientWidth)el.style.fontSize=(f-=2)+"px"}
-function fitAll(){fit($("#mTok"),190);document.querySelectorAll(".tsmall").forEach(e=>fit(e,72))}
+function fit(el,max){const cs=getComputedStyle(el),w=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;if(w<=0)return;let f=Math.min(max,w/(Math.max(el.textContent.length,1)*.62));el.style.fontSize=f+"px";while(f>16&&el.scrollWidth>el.clientWidth)el.style.fontSize=(f-=2)+"px"}
+function fitAll(){fit($("#mTok"),84);document.querySelectorAll(".tsmall").forEach(e=>fit(e,72))}
 addEventListener("resize",fitAll);
 
 function card(t,n){
@@ -455,7 +456,7 @@ function setTab(t){const reg=t==="R";$("#intro").hidden=reg;$("#regP").hidden=!r
 $("#tW").onclick=()=>setTab("W");$("#tR").onclick=()=>setTab("R");setTab("W");
 // A customer verified today (until 11:59 PM) can request more tokens without a new code.
 function rRestore(){try{const s=JSON.parse(localStorage.getItem("tl_reg")||"null");
-  if(!s||!s.d||!s.d.until||new Date(s.d.until)<=new Date()){localStorage.removeItem("tl_reg");return}
+  if(!s||!s.d||!s.d.until||!s.d.person||new Date(s.d.until)<=new Date()){localStorage.removeItem("tl_reg");return} // sessions without a requester name are old: start again
   R.id=s.id;R.proof=s.d.proof;R.d=s.d;$("#rid").value=s.id;$("#rper").value=s.d.person||"";$("#rdPer").textContent=s.d.person||"";$("#rdId").textContent=s.d.id;$("#rdName").textContent=s.d.name;$("#rdEmail").textContent=s.d.email;
   $("#rdMobRow").hidden=!s.d.phoneOk;$("#rdMob").textContent=s.d.mobile;$("#rPhoneBox").hidden=s.d.phoneOk;R.st=4;rPaint();setTab("R")}catch(e){}}
 rRestore();if(R.st===1){rPrefill(true);try{if(localStorage.getItem("tl_regpref"))setTab("R")}catch(e){}}
