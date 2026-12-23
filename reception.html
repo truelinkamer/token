@@ -251,9 +251,9 @@ async function openSounds(){
 }
 function closeSounds(){$("#sndModal").hidden=true}
 const ERRS={erp_not_configured:"ERP settings (ERP_BASE, ERP_USER, ERP_PASS) are missing in Supabase.",erp_login_failed:"The ERP rejected the login. Check ERP_USER and ERP_PASS.",erp_no_token:"Could not read the ERP customer page (the ERP may be blocking this server).",erp_no_table:"The ERP did not return the customer list."};
-async function erpInfo(){try{const s=await api("erp/status");$("#erpInfo").textContent=s.count+" registered customers saved"+(s.last?". Last update: "+new Date(s.last.at).toLocaleString("en-GB",{timeZone:"Asia/Dubai"})+" ("+(s.last.full?"full":"new only")+", "+s.last.fetched+" read from ERP).":". Not fetched yet.")}catch(e){$("#erpInfo").textContent="Could not read the status."}}
+async function erpInfo(){try{const s=await api("erp/status");$("#erpInfo").textContent=s.count+" registered customers saved"+(s.last?". Last update: "+new Date(s.last.at).toLocaleString("en-GB",{timeZone:"Asia/Dubai"})+" ("+(s.last.full?"full":"new only")+", "+s.last.fetched+" of "+(s.last.total||s.last.fetched)+" read from ERP)."+(s.last.partial?" Not everything was read: press Full refresh again.":""):". Not fetched yet.")}catch(e){$("#erpInfo").textContent="Could not read the status."}}
 async function erpRun(full){const m=$("#erpMsg");m.textContent="Fetching from ERP… please wait.";$("#erpNew").disabled=$("#erpFull").disabled=true;
-  try{const r=await api("erp/sync",{full});m.textContent="Done. "+r.fetched+" customers read from ERP.";await erpInfo()}
+  try{const r=await api("erp/sync",{full});m.textContent=(r.partial?"Partly done. ":"Done. ")+r.fetched+" of "+(r.total||r.fetched)+" customers read from ERP"+(r.partial?". Press Full refresh again to continue.":".");await erpInfo()}
   catch(e){m.textContent=e.message==="auth"?"":(ERRS[e.step]||"Fetch failed"+(e.step?" ("+e.step+")":"")+". Check Edge Functions logs.")}
   $("#erpNew").disabled=$("#erpFull").disabled=false}
 $("#erpB").onclick=()=>{$("#erpMsg").textContent="";$("#erpModal").hidden=false;erpInfo()};$("#erpClose").onclick=()=>{$("#erpModal").hidden=true};
