@@ -123,6 +123,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #3b82
       <button class="btn" id="tst" type="button">Test sound</button>
       <a class="btn" href="report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a>
       <button class="btn" id="cfg" type="button">Sounds &amp; voice</button>
+      <button class="btn" id="erpB" type="button">ERP customers</button>
     </div>
   </div>
   <div class="hint" id="sndHint" hidden>Click anywhere on this page once to switch the alert sound on (browser rule).</div>
@@ -137,6 +138,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #3b82
   <div class="list" id="list"></div>
 </div>
 
+<div class="ov" id="erpModal" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="erpT">
+    <h3 id="erpT">Registered customers (ERP)</h3>
+    <p class="sub" id="erpInfo">Loading…</p>
+    <p class="sub"><b>Fetch new customers</b> adds customers registered in the last 3 days (quick). <b>Full refresh</b> reads every customer again, so changed emails and mobiles are updated (use it the first time; it can take a minute).</p>
+    <div class="dact"><span class="dmsg" id="erpMsg" role="status"></span><button class="btn" id="erpClose" type="button">Close</button><button class="btn" id="erpNew" type="button">Fetch new customers</button><button class="btn pri" id="erpFull" type="button">Full refresh</button></div>
+  </div>
+</div>
 <div class="ov" id="sndModal" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="sndT">
     <h3 id="sndT">Sounds &amp; voice</h3>
@@ -174,7 +183,7 @@ async function api(p,body){
   const h={"Content-Type":"application/json",Authorization:"Bearer "+token};
   const r=await fetch(window.API+"/"+p,body?{method:"POST",headers:h,body:JSON.stringify(body)}:{headers:h,cache:"no-store"});
   if(r.status===401&&p!=="reception/login"){$("#app").hidden=true;$("#topbar").hidden=true;$("#lg").hidden=false;throw new Error("auth")}
-  if(!r.ok){const e=new Error(r.status);try{e.code=(await r.json()).error}catch(x){}throw e}
+  if(!r.ok){const e=new Error(r.status);try{const j=await r.json();e.code=j.error;e.step=j.step}catch(x){}throw e}
   return r.json();
 }
 
@@ -241,6 +250,14 @@ async function openSounds(){
   $("#sndModal").hidden=false;$("#sndModal .dlg").scrollTop=0;$("#sndClose").focus();
 }
 function closeSounds(){$("#sndModal").hidden=true}
+const ERRS={erp_not_configured:"ERP settings (ERP_BASE, ERP_USER, ERP_PASS) are missing in Supabase.",erp_login_failed:"The ERP rejected the login. Check ERP_USER and ERP_PASS.",erp_no_token:"Could not read the ERP customer page (the ERP may be blocking this server).",erp_no_table:"The ERP did not return the customer list."};
+async function erpInfo(){try{const s=await api("erp/status");$("#erpInfo").textContent=s.count+" registered customers saved"+(s.last?". Last update: "+new Date(s.last.at).toLocaleString("en-GB",{timeZone:"Asia/Dubai"})+" ("+(s.last.full?"full":"new only")+", "+s.last.fetched+" read from ERP).":". Not fetched yet.")}catch(e){$("#erpInfo").textContent="Could not read the status."}}
+async function erpRun(full){const m=$("#erpMsg");m.textContent="Fetching from ERP… please wait.";$("#erpNew").disabled=$("#erpFull").disabled=true;
+  try{const r=await api("erp/sync",{full});m.textContent="Done. "+r.fetched+" customers read from ERP.";await erpInfo()}
+  catch(e){m.textContent=e.message==="auth"?"":(ERRS[e.step]||"Fetch failed"+(e.step?" ("+e.step+")":"")+". Check Edge Functions logs.")}
+  $("#erpNew").disabled=$("#erpFull").disabled=false}
+$("#erpB").onclick=()=>{$("#erpMsg").textContent="";$("#erpModal").hidden=false;erpInfo()};$("#erpClose").onclick=()=>{$("#erpModal").hidden=true};
+$("#erpNew").onclick=()=>erpRun(false);$("#erpFull").onclick=()=>erpRun(true);
 $("#cfg").onclick=openSounds;$("#sndClose").onclick=closeSounds;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sndModal").hidden)closeSounds()});
 async function pickFile(fs,k,el){
